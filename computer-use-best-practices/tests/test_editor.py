@@ -32,6 +32,21 @@ def test_view_range(tool: EditorTool) -> None:
     assert "line6" not in res.output
 
 
+def test_insert_after_unterminated_last_line(tool: EditorTool, tmp_path: Path) -> None:
+    (tmp_path / "a.txt").write_text("first", encoding="utf-8")
+    tool.execute(command="insert", path="a.txt", insert_line=1, new_str="second")
+    assert (tmp_path / "a.txt").read_text(encoding="utf-8") == "first\nsecond\n"
+
+
+@pytest.mark.parametrize("separator", ["\n", "\u2028", "\x85"])
+def test_insert_preserves_existing_line_separator(
+    tool: EditorTool, tmp_path: Path, separator: str
+) -> None:
+    (tmp_path / "a.txt").write_text(f"first{separator}second", encoding="utf-8")
+    tool.execute(command="insert", path="a.txt", insert_line=1, new_str="third")
+    assert (tmp_path / "a.txt").read_text(encoding="utf-8") == f"first{separator}third\nsecond"
+
+
 def test_str_replace_unique(tool: EditorTool) -> None:
     tool.execute(command="create", path="a.txt", file_text="foo bar foo")
     err = tool.execute(command="str_replace", path="a.txt", old_str="foo", new_str="baz")

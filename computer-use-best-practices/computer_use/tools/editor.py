@@ -158,6 +158,8 @@ class EditorTool(Tool):
             return ToolResult(error=f"{self._rel(target)} is not a file")
         lines = target.read_text(encoding="utf-8").splitlines(keepends=True)
         insert_line = max(0, min(insert_line, len(lines)))
+        if new and insert_line > 0 and lines[insert_line - 1] == lines[insert_line - 1].splitlines()[0]:
+            lines[insert_line - 1] += "\n"
         if new and not new.endswith("\n"):
             new += "\n"
         lines.insert(insert_line, new)
